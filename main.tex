@@ -1,0 +1,298 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+\begin{document}
+
+\title{Agentic Verification of a Full IEEE 1149.1 TAP and
+Boundary-Scan Register: From a 3-State Stub to Standard-Compliant
+Test Access}
+
+\author{\IEEEauthorblockN{Sandeep Kumar Vangala}
+\IEEEauthorblockA{SmartSoC Solutions Pvt. Ltd.\\
+Bengaluru, India\\
+sandeep.vangala@smartsocs.com}
+\and
+\IEEEauthorblockN{Karanam Uma Rani}
+\IEEEauthorblockA{Dept. of Electronics and Communication Engineering\\
+Malla Reddy (MR) Deemed to be University, India\\
+kumarani@mrdu.edu.in}
+\and
+\IEEEauthorblockN{Geethu K. S.}
+\IEEEauthorblockA{Dept. of Electronics and Communication Engineering\\
+Malla Reddy (MR) Deemed to be University, India\\
+geethukarunasudhamony@gmail.com}
+\and
+\IEEEauthorblockN{M. Santosh Kumar}
+\IEEEauthorblockA{Dept. of Electronics and Communication Engineering\\
+Malla Reddy (MR) Deemed to be University, India\\
+mskreddy.ece@mrdu.edu.in}}
+
+\maketitle
+
+\begin{abstract}
+The IEEE Std.~1149.1 test access port (TAP) is the universal
+serial gateway to on-chip test, yet many academic and prototype
+SoCs only model a stub TAP (RESET/IDLE/SHIFT with no exit), which
+cannot exercise instruction decode, boundary scan, or standard
+reset semantics. This paper upgrades a 3-state stub TAP in an
+open SoC testbed to a full 16-state standard TAP controller with
+instruction register (IDCODE/BYPASS/SAMPLE/EXTEST), 32-bit IDCODE
+register, 1-bit bypass register, and an 8-bit boundary-scan
+register, and verifies it with an agentic cocotb harness whose
+Python FSM model checks the state on every TCK cycle. Five
+protocol tests pass: full 16-state navigation including Pause
+entry/resume on both paths, Capture-IR fixed pattern ($\ldots$01),
+IDCODE readback (\texttt{0x01234567}), BYPASS 1-bit latency,
+SAMPLE capture of driven pins and EXTEST pin drive, and
+Test-Logic-Reset reachability by five TMS=1 cycles from a deep
+Pause state. Protocol analysis gives shortest TMS paths from
+Run-Test/Idle to every target state (e.g.\ Shift-DR in 3 cycles),
+32 standard transitions, and operation cycle counts (IDCODE DR
+phase 38 cycles). We report the debugging history honestly,
+including two one-cycle sampling-phase bugs in the harness that
+the cycle model exposed, and scope the work (single TAP, no
+1149.6/IJTAG multi-die network) against current SSN/chiplet
+trends.
+\end{abstract}
+
+\begin{IEEEkeywords}
+IEEE 1149.1, JTAG, boundary scan, TAP controller, IDCODE, EXTEST,
+cocotb, design for testability
+\end{IEEEkeywords}
+
+\section{Introduction}
+The test access port defined by IEEE Std.~1149.1 \cite{ieee1149}
+is the serial control plane for boundary scan, device
+identification, and in-system test access; its 16-state TAP
+controller \cite{ieee1149,segger} is deceptively simple to draw
+and surprisingly easy to get subtly wrong (falling-edge TDO,
+Capture-IR patterns, Pause semantics, five-cycle reset). Modern
+flows compound this with packetized scan delivery (Streaming
+Scan Network) and multi-die access (IEEE~1838 \cite{ieee1838},
+IEEE~1687 embedded instruments \cite{ieee1687}), making a verified
+baseline TAP the prerequisite layer \cite{suzano2025}.
+
+Our starting testbed contained the opposite extreme: a 3-state
+stub TAP (RESET$\rightarrow$IDLE$\rightarrow$SHIFT\_DR, no exit,
+uninitialized state) used only as a bit pipe. This paper (1)
+replaces it with a standard-faithful 16-state TAP + IR/DR/BSR
+architecture, (2) verifies it with a model-checking cocotb agent
+whose Python FSM mirrors the standard transition table, and
+(3) measures protocol properties (shortest TMS paths, transition
+coverage, operation cycle counts) against standard references.
+
+\section{Related Work}
+IEEE~1149.1 defines the TAP, instruction/data register
+architecture, and boundary-scan cells \cite{ieee1149}; vendor
+documentation (AMD UG860/UG570) restates the 16-state semantics
+including falling-edge TDO and Capture-IR $\ldots$01
+\cite{segger}. Secure/chiplet extensions motivate guarded access
+\cite{suzano2025,suzano2024,ieee1838}; classical DFT/scan
+background is in \cite{williams1982,bushnell2000}. Agentic EDA
+frameworks \cite{chateda2024,correctbench2025} automate tool
+interaction; our harness instead checks a deterministic protocol
+model every cycle, with agents only driving/checking.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/architecture.png}
+\caption{Full-TAP architecture: TAP controller, instruction
+register, IDCODE/BYPASS data registers, and boundary-scan
+register inside the wrapped SoC, driven by the cocotb agent.}
+\label{fig:arch}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/pipeline.png}
+\caption{Standard operation pipeline: reset, load instruction,
+capture DR, shift DR, update and check, with Pause/resume
+available on both paths.}
+\label{fig:pipeline}
+\end{figure*}
+
+\section{Architecture}
+Fig.~\ref{fig:arch} shows the design; Fig.~\ref{fig:pipeline} the
+operation sequence. The controller implements all 16 standard
+states with TMS transitions exactly per the standard state table
+(Table~\ref{tab:paths} paths are BFS-shortest from Run-Test/Idle).
+The 5-bit instruction register captures the fixed pattern
+\texttt{11101} ($\ldots$01) in Capture-IR and latches on the
+falling edge of Update-IR. Supported instructions:
+IDCODE (\texttt{00001}, also the Test-Logic-Reset default),
+BYPASS (\texttt{11111}, 1-bit DR), SAMPLE (\texttt{00010},
+capture pins into BSR), EXTEST (\texttt{00000}, capture pins and
+drive pin outputs from the BSR update latch). TDO is driven on
+the falling edge of TCK; TRST$^*$ resets asynchronously to
+Test-Logic-Reset. The wrapped SoC exposes boundary pins
+\texttt{b\_p} (PI) and \texttt{b\_po} (PO, transparent except under
+EXTEST) alongside the functional SoC and scan chain.
+
+\begin{algorithm}[!t]
+\caption{Model-checked TAP cycle}
+\label{alg:tap}
+\begin{algorithmic}[1]
+\Require Python model state $s$, stimulus $(tms, tdi)$
+\State await falling TCK; sample TDO (driven this state)
+\State drive TMS/TDI; await rising TCK
+\State $s \leftarrow \mathrm{NEXT}[s][tms]$; assert RTL state $= s$
+\State record visited state + transition coverage
+\end{algorithmic}
+\end{algorithm}
+
+\section{Verification}
+The cocotb agent (\texttt{JtagFullAgent}) drives TMS/TDI on the
+falling edge, samples TDO just after the falling edge (the
+standard-compliant observation point), and asserts the RTL state
+equals the Python model after every rising edge
+(Algorithm~\ref{alg:tap}). Five tests cover: (T1) full-tour
+navigation visiting all 16 states incl.\ Pause-DR/IR entry and
+resume; (T2) Capture-IR pattern and IDCODE readback; (T3) BYPASS
+1-bit latency (input delayed exactly one bit:
+\texttt{0xA5} $\rightarrow$ \texttt{0x4A} readback over 8 shifts);
+(T4) SAMPLE captures driven PI (\texttt{0x3C}) and EXTEST drives
+PO (\texttt{0xC3}); (T5) five TMS=1 cycles reach Test-Logic-Reset
+from Pause-DR. All five pass (4{,}695\,ns simulated, stub testbed
+regression unaffected at 8/8).
+
+\section{Protocol Analysis}
+Table~\ref{tab:paths} lists BFS-shortest TMS sequences from
+Run-Test/Idle. The graph has 16 states and 32 transitions
+(2 per state, TMS $\in\{0,1\}$): Shift-DR is reached in 3 cycles
+(\texttt{100}), Shift-IR in 4, TLR in 3 from RTI (and
+$\le$5 from anywhere, the standard guarantee). Standard operation
+sequences cover 14/16 states and 20/32 transitions (62.5\%);
+remaining transitions need Pause-exit variants and error-path
+sequences, enumerated as future coverage work. Cycle accounting:
+IDCODE DR phase = 38 cycles (32 shifts + navigation);
+BYPASS-8 = 14 cycles.
+
+\begin{table}[!t]
+\caption{Shortest TMS paths from Run-Test/Idle (BFS).}
+\label{tab:paths}
+\centering
+\begin{tabular}{lcc}
+\toprule
+Target & TMS path & Cycles \\
+\midrule
+Capture-DR & 10 & 2 \\
+Shift-DR & 100 & 3 \\
+Pause-DR & 1010 & 4 \\
+Shift-IR & 1100 & 4 \\
+Capture-IR & 110 & 3 \\
+Pause-IR & 11010 & 5 \\
+Update-DR/IR & 1011 / 11011 & 4 / 5 \\
+Test-Logic-Reset & 111 & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!t]
+\caption{Stub vs.\ full TAP.}
+\label{tab:stub}
+\centering
+\begin{tabular}{lcc}
+\toprule
+Property & Stub & This work \\
+\midrule
+States & 3 & 16 \\
+Transitions & 3 & 32 (standard) \\
+IR decode & none & 4 instructions \\
+Boundary scan & none & SAMPLE/EXTEST \\
+Reset & deposit-only & 5$\times$TMS + TRST \\
+Exit from Shift & none & Pause/Update paths \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+\textbf{Harness bugs found by the model.} Two one-cycle phase
+errors in our own driver (sampling TDO before its falling-edge
+update; double-exiting Shift after the last bit) were caught
+because the Python FSM model disagreed with the RTL---exactly
+the class of error a TAP testbench must not hide. Both are fixed
+and the tests assert model equality every cycle.
+\textbf{Scope.} Single TAP, 8-bit BSR, static IDCODE; no
+IEEE~1149.6 AC boundary scan, no 1687 instrument network, no
+1838 multi-die TAP tree---each is a defined extension layer on
+this verified base. \textbf{Relation to SSN trends.} Packetized
+delivery \cite{suzano2025} assumes this TAP semantics at every
+core endpoint; our contribution is the verified endpoint.
+
+\section{Conclusion}
+A 3-state stub TAP was upgraded to a standard-faithful 16-state
+IEEE~1149.1 controller with IR/DR/BSR architecture and verified
+end-to-end by a model-checking cocotb agent (5/5 protocol tests,
+16/16 states, cycle-exact state checking). Shortest-path and
+coverage analysis quantify the protocol surface for future
+1149.6/1687/1838 extensions. Code and tests are released openly.
+
+\section*{Code and Data Availability}
+Code and results are available at
+\url{https://github.com/kumarsvngl-byte/jtag-tap-verification}
+under the MIT License (manuscript: CC~BY~4.0). The same RTL is
+integrated in \url{https://github.com/kumarsvngl-byte/soc-dfx-agentic-ai}.
+
+\section*{Acknowledgment}
+The authors acknowledge the use of AI-assisted language tools
+(Muse Ember~1.1 via OpenCode) for drafting and editing support.
+All technical contributions, experiments, and conclusions were
+developed and verified by the authors, who take full responsibility
+for the manuscript.
+
+\begin{thebibliography}{00}
+\bibitem{ieee1149} \emph{IEEE Standard for Test Access Port and
+Boundary-Scan Architecture}, IEEE Std.~1149.1-2013, 2013,
+doi:10.1109/IEEESTD.2013.6515989.
+
+\bibitem{segger} SEGGER Microcontroller, ``Target interface
+JTAG,'' Knowledge Base. [Online]. Available:
+\url{https://kb.segger.com/Target_Interface_JTAG}
+
+\bibitem{ieee1838} \emph{IEEE Standard for Test Access Architecture
+for Three-Dimensional Stacked Integrated Circuits},
+IEEE Std.~1838-2019, 2020, doi:10.1109/IEEESTD.2020.9036129.
+
+\bibitem{ieee1687} \emph{IEEE Standard for Access and Control of
+Embedded Instrumentation}, IEEE Std.~1687-2014, 2014.
+
+\bibitem{suzano2025} J.~Suzano \emph{et al.}, ``Enhancing DFT
+security in chiplet-based systems with encryption and integrity
+checking,'' \emph{IEEE J. Emerging Sel. Topics Circuits Syst.},
+vol.~15, no.~3, pp.~493--505, Sep. 2025,
+doi:10.1109/JETCAS.2025.3592984.
+
+\bibitem{suzano2024} J.~Suzano \emph{et al.}, ``IEEE 1838
+compliant scan encryption and integrity for 2.5/3D ICs,'' in
+\emph{Proc. IEEE European Test Symp. (ETS)}, 2024,
+doi:10.1109/ETS61313.2024.10567195.
+
+\bibitem{williams1982} T.~W. Williams and K.~P. Parker, ``Design
+for testability---a survey,'' \emph{IEEE Trans. Comput.}, vol.~31,
+no.~1, pp.~2--15, Jan. 1982, doi:10.1109/TC.1982.1675879.
+
+\bibitem{bushnell2000} M.~L. Bushnell and V.~D. Agrawal,
+\emph{Essentials of Electronic Testing for Digital, Memory and
+Mixed-Signal VLSI Circuits}. Springer, 2000.
+
+\bibitem{chateda2024} H.~Wu \emph{et al.}, ``ChatEDA: A large
+language model powered autonomous agent for EDA,'' \emph{IEEE
+Trans. Comput.-Aided Des. Integr. Circuits Syst.}, vol.~43,
+no.~10, pp.~3184--3197, Oct. 2024, doi:10.1109/TCAD.2024.3383347.
+
+\bibitem{correctbench2025} R.~Qiu \emph{et al.}, ``CorrectBench:
+Automatic testbench generation with functional self-correction
+using LLMs for HDL design,'' in \emph{Proc. DATE}, 2025,
+doi:10.23919/DATE64628.2025.10992873.
+
+\bibitem{cocotb} Cocotb developers, ``cocotb documentation.''
+[Online]. Available: \url{https://docs.cocotb.org}
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="820" viewBox="0 84 1700 736" font-family="DejaVu Sans, Arial, sans-serif">
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+  </marker>
+</defs>
+<rect x="0" y="84" width="1700" height="736" fill="#f8fafc"/>
+<g>
+  <rect x="30" y="122" width="390" height="170" rx="14" fill="#334155"/>
+  <text x="54" y="158" font-size="18" font-weight="bold" fill="#ffffff">COCOTB DRIVER</text>
+  <text x="54" y="186" font-size="13.5" fill="#cbd5e1">TMS/TDI on falling TCK</text>
+  <text x="54" y="210" font-size="13.5" fill="#cbd5e1">TDO sampled per cycle</text>
+  <text x="54" y="240" font-size="12.5" fill="#ffffff">JtagFullAgent + 16-state model</text>
+</g>
+<g>
+  <rect x="470" y="122" width="760" height="170" rx="14" fill="#0f2a44"/>
+  <text x="494" y="158" font-size="19" font-weight="bold" fill="#ffffff">TAP CONTROLLER (16 states, IEEE 1149.1)</text>
+  <text x="494" y="186" font-size="14" fill="#bfdbfe">TLR · RTI · Select/Capture/Shift/Exit1/Pause/Exit2/Update (DR+IR)</text>
+  <text x="494" y="214" font-size="13.5" fill="#93c5fd">5×TMS=1 → TLR from any state · TRST async reset</text>
+  <text x="494" y="242" font-size="13.5" fill="#93c5fd">IR update + TDO drive on falling TCK</text>
+</g>
+<g>
+  <rect x="1280" y="122" width="390" height="170" rx="14" fill="#065f46"/>
+  <text x="1304" y="158" font-size="18" font-weight="bold" fill="#ffffff">BOUNDARY SCAN</text>
+  <text x="1304" y="186" font-size="13.5" fill="#d1fae5">BSR[7:0]: SAMPLE captures PI</text>
+  <text x="1304" y="210" font-size="13.5" fill="#d1fae5">EXTEST drives PO from latch</text>
+  <text x="1304" y="240" font-size="12.5" fill="#ffffff">b_pi / b_po pins</text>
+</g>
+<path d="M422,207 L460,207" stroke="#334155" stroke-width="4" marker-end="url(#arr)"/>
+<path d="M1232,207 L1270,207" stroke="#334155" stroke-width="4" marker-end="url(#arr)"/>
+<g>
+  <rect x="30" y="360" width="395" height="150" rx="14" fill="#1d4ed8"/>
+  <text x="50" y="396" font-size="17" font-weight="bold" fill="#ffffff">INSTRUCTION REGISTER</text>
+  <text x="50" y="424" font-size="13.5" fill="#dbeafe">5-bit shift + latch · capture …01</text>
+  <text x="50" y="448" font-size="13.5" fill="#bfdbfe">IDCODE·BYPASS·SAMPLE·EXTEST</text>
+</g>
+<g>
+  <rect x="445" y="360" width="395" height="150" rx="14" fill="#6d28d9"/>
+  <text x="465" y="396" font-size="17" font-weight="bold" fill="#ffffff">IDCODE REGISTER</text>
+  <text x="465" y="424" font-size="13.5" fill="#ede9fe">32-bit fixed ID on Capture-DR</text>
+  <text x="465" y="448" font-size="13.5" fill="#ddd6fe">reset default instruction</text>
+</g>
+<g>
+  <rect x="860" y="360" width="395" height="150" rx="14" fill="#b45309"/>
+  <text x="880" y="396" font-size="17" font-weight="bold" fill="#ffffff">BYPASS REGISTER</text>
+  <text x="880" y="424" font-size="13.5" fill="#fff7ed">1-bit TDI→TDO pass-through</text>
+  <text x="880" y="448" font-size="13.5" fill="#ffedd5">minimal latency in chains</text>
+</g>
+<g>
+  <rect x="1275" y="360" width="395" height="150" rx="14" fill="#0f766e"/>
+  <text x="1295" y="396" font-size="17" font-weight="bold" fill="#ffffff">WRAPPED SoC + SCAN</text>
+  <text x="1295" y="424" font-size="13.5" fill="#ccfbf1">dfx_jtag_soc · scan_chain</text>
+  <text x="1295" y="448" font-size="13.5" fill="#99f6e4">functional SoC co-verified</text>
+</g>
+<g>
+  <rect x="30" y="580" width="1640" height="120" rx="14" fill="#ecfdf5" stroke="#065f46" stroke-width="2"/>
+  <text x="54" y="616" font-size="17" font-weight="bold" fill="#065f46">MEASURED</text>
+  <text x="54" y="646" font-size="14.5" fill="#334155">16/16 states · Capture-IR …01 · IDCODE 0x01234567 · BYPASS 1-bit latency · SAMPLE/EXTEST · 5×TMS TLR · 5 cocotb tests PASS</text>
+  <text x="54" y="674" font-size="14.5" fill="#334155">Stub (3-state) → full standard TAP, cycle-checked against a Python FSM model every TCK.</text>
+</g>
+</svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="560" viewBox="0 60 1700 500" font-family="DejaVu Sans, Arial, sans-serif">
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+  </marker>
+  <marker id="arrO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#b45309"/>
+  </marker>
+</defs>
+<rect x="0" y="60" width="1700" height="500" fill="#f8fafc"/>
+<g>
+  <rect x="30" y="110" width="290" height="170" rx="14" fill="#334155"/>
+  <text x="175" y="158" font-size="20" font-weight="bold" fill="#ffffff" text-anchor="middle">1 · RESET</text>
+  <text x="175" y="192" font-size="14.5" fill="#cbd5e1" text-anchor="middle">5×TMS=1 → TLR → RTI</text>
+</g>
+<g>
+  <rect x="370" y="110" width="290" height="170" rx="14" fill="#6d28d9"/>
+  <text x="515" y="158" font-size="20" font-weight="bold" fill="#ffffff" text-anchor="middle">2 · LOAD IR</text>
+  <text x="515" y="192" font-size="14.5" fill="#ede9fe" text-anchor="middle">Capture …01 · Shift · Update</text>
+</g>
+<g>
+  <rect x="710" y="110" width="290" height="170" rx="14" fill="#1d4ed8"/>
+  <text x="855" y="158" font-size="20" font-weight="bold" fill="#ffffff" text-anchor="middle">3 · CAPTURE-DR</text>
+  <text x="855" y="192" font-size="14.5" fill="#dbeafe" text-anchor="middle">parallel load selected DR</text>
+</g>
+<g>
+  <rect x="1050" y="110" width="290" height="170" rx="14" fill="#b45309"/>
+  <text x="1195" y="158" font-size="20" font-weight="bold" fill="#ffffff" text-anchor="middle">4 · SHIFT-DR</text>
+  <text x="1195" y="192" font-size="14.5" fill="#ffedd5" text-anchor="middle">TDI→TDO per TCK</text>
+</g>
+<g>
+  <rect x="1390" y="110" width="280" height="170" rx="14" fill="#065f46"/>
+  <text x="1530" y="158" font-size="20" font-weight="bold" fill="#ffffff" text-anchor="middle">5 · UPDATE + CHECK</text>
+  <text x="1530" y="192" font-size="14.5" fill="#d1fae5" text-anchor="middle">latch · compare · scoreboard</text>
+</g>
+<path d="M322,195 L360,195" stroke="#334155" stroke-width="4" marker-end="url(#arr)"/>
+<path d="M662,195 L700,195" stroke="#334155" stroke-width="4" marker-end="url(#arr)"/>
+<path d="M1002,195 L1040,195" stroke="#334155" stroke-width="4" marker-end="url(#arr)"/>
+<path d="M1342,195 L1380,195" stroke="#334155" stroke-width="4" marker-end="url(#arr)"/>
+<path d="M1530,282 L1530,415 L855,415 L855,290" fill="none" stroke="#b45309" stroke-width="3.5" marker-end="url(#arrO)"/>
+<rect x="880" y="392" width="430" height="34" rx="8" fill="#f8fafc" stroke="#b45309" stroke-width="1.5"/>
+<text x="1095" y="414" font-size="14.5" fill="#92400e" text-anchor="middle">next instruction / repeat via Pause</text>
+<text x="850" y="510" font-size="13.5" fill="#64748b" text-anchor="middle">Pause-DR/IR halts shifting mid-operation; the FSM model checks state every TCK.</text>
+</svg>
