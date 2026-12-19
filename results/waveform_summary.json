@@ -1,0 +1,27 @@
+{
+  "tck_cycles": 237,
+  "tck_period_ns_median": 20000.0,
+  "tck_period_ns_min": 11001,
+  "tck_period_ns_max": 20000,
+  "states_visited": 16,
+  "state_dwell_cycles": {
+    "TLR": 38,
+    "RTI": 26,
+    "SELDR": 18,
+    "CAPDR": 6,
+    "SHIFTDR": 62,
+    "EXIT1DR": 7,
+    "PAUSEDR": 2,
+    "EXIT2DR": 2,
+    "UPDTDR": 6,
+    "SELIR": 12,
+    "CAPIR": 7,
+    "SHIFTIR": 34,
+    "EXIT1IR": 8,
+    "PAUSEIR": 1,
+    "EXIT2IR": 1,
+    "UPDTIR": 7
+  },
+  "tms_transitions_at_rising": 71,
+  "tdo_known_fraction_after_falling": 1.0
+}

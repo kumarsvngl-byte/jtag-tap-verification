@@ -1,10 +1,10 @@
 <testsuites name="results">
   <testsuite name="all" package="all">
-    <property name="random_seed" value="1797663028" />
-    <testcase name="test_jtag_full_state_coverage" classname="test_jtag_full" file="/home/sandeep/ai_verification_agent/separate_repos/jtag-tap-verification/test_jtag_full.py" lineno="63" time="0.012812614440917969" sim_time_ns="751.0" ratio_time="58614.11060662449" />
-    <testcase name="test_jtag_full_idcode_and_capture_ir" classname="test_jtag_full" file="/home/sandeep/ai_verification_agent/separate_repos/jtag-tap-verification/test_jtag_full.py" lineno="96" time="0.019567251205444336" sim_time_ns="1611.0000000000002" ratio_time="82331.4416054392" />
-    <testcase name="test_jtag_full_bypass_latency" classname="test_jtag_full" file="/home/sandeep/ai_verification_agent/separate_repos/jtag-tap-verification/test_jtag_full.py" lineno="113" time="0.00920724868774414" sim_time_ns="691.0" ratio_time="75049.56403749547" />
-    <testcase name="test_jtag_full_sample_extest" classname="test_jtag_full" file="/home/sandeep/ai_verification_agent/separate_repos/jtag-tap-verification/test_jtag_full.py" lineno="126" time="0.015372991561889648" sim_time_ns="1210.9999999999995" ratio_time="78774.51796709003" />
-    <testcase name="test_jtag_full_tlr_reachability" classname="test_jtag_full" file="/home/sandeep/ai_verification_agent/separate_repos/jtag-tap-verification/test_jtag_full.py" lineno="144" time="0.004705905914306641" sim_time_ns="431.0" ratio_time="91587.04144290202" />
+    <property name="random_seed" value="1797663762" />
+    <testcase name="test_jtag_full_state_coverage" classname="test_jtag_full" file="/home/sandeep/ai_verification_agent/separate_repos/jtag-tap-verification/test_jtag_full.py" lineno="90" time="0.01154470443725586" sim_time_ns="751.0" ratio_time="65051.47048862088" />
+    <testcase name="test_jtag_full_idcode_and_capture_ir" classname="test_jtag_full" file="/home/sandeep/ai_verification_agent/separate_repos/jtag-tap-verification/test_jtag_full.py" lineno="123" time="0.020535945892333984" sim_time_ns="1611.0000000000002" ratio_time="78447.81089929646" />
+    <testcase name="test_jtag_full_bypass_latency" classname="test_jtag_full" file="/home/sandeep/ai_verification_agent/separate_repos/jtag-tap-verification/test_jtag_full.py" lineno="145" time="0.00888681411743164" sim_time_ns="691.0" ratio_time="77755.64908515319" />
+    <testcase name="test_jtag_full_sample_extest" classname="test_jtag_full" file="/home/sandeep/ai_verification_agent/separate_repos/jtag-tap-verification/test_jtag_full.py" lineno="158" time="0.015878915786743164" sim_time_ns="1210.9999999999995" ratio_time="76264.65284305038" />
+    <testcase name="test_jtag_full_tlr_reachability" classname="test_jtag_full" file="/home/sandeep/ai_verification_agent/separate_repos/jtag-tap-verification/test_jtag_full.py" lineno="176" time="0.004783153533935547" sim_time_ns="431.0" ratio_time="90107.91665835908" />
   </testsuite>
 </testsuites>

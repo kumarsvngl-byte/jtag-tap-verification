@@ -211,6 +211,77 @@ Exit from Shift & none & Pause/Update paths \\
 \end{tabular}
 \end{table}
 
+\section{Waveform Analysis}
+The protocol tests above check sampled values; this section adds
+captured-waveform evidence. Running the suite with
+\texttt{WAVES=1} produces an FST dump (Icarus), converted with
+\texttt{fst2vcd} and parsed with vcdvcd
+(\texttt{waveform\_analysis.py}). Over the five tests the capture
+contains 237 TCK cycles (median period 20\,ns, min 11\,ns from
+Timer-mediated scheduling), 71 TMS transitions at rising edges,
+and TDO is known (0/1, never X) after 100\% of falling edges,
+consistent with falling-edge drive. Fig.~\ref{fig:wave-states}
+shows per-state dwell sampled at rising TCK: Shift-DR dominates
+(62 cycles, incl.\ the 32-cycle IDCODE shift), Test-Logic-Reset
+38 (reset sequences), Shift-IR 34, Run-Test/Idle 26, with Pause
+states visited briefly (PAUSE-DR 2, PAUSE-IR 1) as designed.
+Fig.~\ref{fig:wave-trace} shows the first 120 cycles: TMS
+navigation, TDI instruction bits, and the TDO bitstream of the
+IDCODE readback (visible as the repeating pattern in cycles
+$\sim$50--110). All 16 states appear in the captured waveform,
+independently confirming the scoreboard's visited set.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.95\columnwidth]{figs/waveform_states.pdf}
+\caption{State dwell (cycles at rising TCK) from the captured
+waveform over all five protocol tests (237 cycles).}
+\label{fig:wave-states}
+\end{figure}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/waveform_idcode_window.pdf}
+\caption{Captured waveform (first 120 TCK cycles): TCK, TMS, TDI,
+TDO, and numeric TAP state. The IDCODE shift window shows the
+32-bit readback on TDO.}
+\label{fig:wave-trace}
+\end{figure*}
+
+\section{IDCODE Evaluation (MANID)}
+The device identification register follows IEEE~1149.1
+\cite{ieee1149}: bits [31:28] VERSION, [27:12] PART NUMBER,
+[11:1] MANUFACTURER ID (JEDEC JEP106 compressed form,
+\S12.2), bit~0 fixed~1. Our RTL now parameterizes these fields
+explicitly (\texttt{IDCODE\_VERSION/PARTNO/MANID}); defaults are
+VERSION=\texttt{0x0}, PARTNO=\texttt{0x1234},
+MANID=\texttt{0x3B3} (a placeholder---production parts must use an
+assigned JEDEC code \cite{ieee1149}), giving
+\texttt{0x01234767}. The test asserts the full value and each
+decoded field plus bit~0$=1$ (Table~\ref{tab:idcode}).
+Field-level checking matters because version bits are routinely
+masked by board tools (BSDL wildcarding \cite{bsdl2025}): a
+waveform-level mismatch in the top nibble must not be conflated
+with a manufacturer/part mismatch. Our decoder reports fields
+separately so masking policy can be applied per field.
+
+\begin{table}[!t]
+\caption{IDCODE field evaluation (defaults).}
+\label{tab:idcode}
+\centering
+\begin{tabular}{llc}
+\toprule
+Field & Bits & Value \\
+\midrule
+VERSION & 31:28 & \texttt{0x0} \\
+PART NUMBER & 27:12 & \texttt{0x1234} \\
+MANUFACTURER ID & 11:1 & \texttt{0x3B3} (placeholder) \\
+Required LSB & 0 & 1 \\
+Register & 31:0 & \texttt{0x01234767} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Discussion}
 \textbf{Harness bugs found by the model.} Two one-cycle phase
 errors in our own driver (sampling TDO before its falling-edge
@@ -290,6 +361,10 @@ no.~10, pp.~3184--3197, Oct. 2024, doi:10.1109/TCAD.2024.3383347.
 Automatic testbench generation with functional self-correction
 using LLMs for HDL design,'' in \emph{Proc. DATE}, 2025,
 doi:10.23919/DATE64628.2025.10992873.
+
+\bibitem{bsdl2025} XJTAG, ``BSDL files: Common mistakes and how
+to spot them,'' LinkedIn Pulse, Oct. 2025. [Online]. Available:
+\url{https://www.linkedin.com/pulse/bsdl-files-common-mistakes-how-spot-them-xjtag-c7mce}
 
 \bibitem{cocotb} Cocotb developers, ``cocotb documentation.''
 [Online]. Available: \url{https://docs.cocotb.org}

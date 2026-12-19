@@ -29,7 +29,13 @@ include $(shell cocotb-config --makefiles)/Makefile.sim
 metrics:
 	/usr/bin/python3 jtag_protocol_metrics.py
 
+waveforms:
+	$(MAKE) clean >/dev/null 2>&1 || true
+	$(MAKE) WAVES=1
+	fst2vcd sim_build/dfx_jtag_soc.fst > waves.vcd
+	/usr/bin/python3 waveform_analysis.py waves.vcd
+
 paper:
 	tectonic main.tex
 
-.PHONY: metrics paper
+.PHONY: metrics paper waveforms
