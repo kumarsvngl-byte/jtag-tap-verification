@@ -24,12 +24,12 @@ COCOTB_RESULTS_FILE ?= $(PWD)/results.xml
 export PYTHONPATH := $(PWD):$(PYTHONPATH)
 COMPILE_ARGS += -g2012
 
+include $(shell cocotb-config --makefiles)/Makefile.sim
+
 metrics:
 	/usr/bin/python3 jtag_protocol_metrics.py
 
 paper:
 	tectonic main.tex
-
-include $(shell cocotb-config --makefiles)/Makefile.sim
 
 .PHONY: metrics paper
