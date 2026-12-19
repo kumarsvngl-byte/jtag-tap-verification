@@ -102,9 +102,11 @@ model every cycle, with agents only driving/checking.
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figs/architecture.png}
-\caption{Full-TAP architecture: TAP controller, instruction
-register, IDCODE/BYPASS data registers, and boundary-scan
-register inside the wrapped SoC, driven by the cocotb agent.}
+\caption{Full IR/DR datapath and TAP state machine. Top: TDI
+serial path through IR shift/latch, instruction decode, the
+IDCODE (with VERSION/PARTNO/MANID fields), BYPASS, and boundary-scan
+shift/update registers to the TDO mux and boundary pins. Bottom:
+complete 16-state TMS transition graph (0/1 labels).}
 \label{fig:arch}
 \end{figure*}
 
